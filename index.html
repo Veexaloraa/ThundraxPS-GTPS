@@ -3066,7 +3066,7 @@
           if(!diagnosed)return 'Belum diperiksa';
           const issues=[];
           if(heartStopped)issues.push('Jantung berhenti');
-          if(flu)issues.push('Flu');
+          if(flu&&!antibioticsDone)issues.push('Flu');
           if(fever)issues.push('Demam');
           if(unsanitary)issues.push('Area operasi kotor');
           if(shattered)issues.push('Tulang remuk');
@@ -3079,7 +3079,7 @@
           updateVitals();
           $('surgCondition').textContent=statusText();
           $('surgDiagnosis').textContent=diagnosisText();
-          $('surgNextAction').textContent=running?nextAction():(diagnosed?'Operasi belum dimulai.':'Gunakan Ultrasound untuk mengetahui penyakit pasien.');
+          $('surgNextAction').textContent=$('surgState').textContent==='SUCCESS'?'✅ Pasien berhasil ditangani.':$('surgState').textContent==='FAILED'?'❗ Pasien tidak stabil. Tekan Reset untuk mencoba lagi.':running?nextAction():(diagnosed?'Diagnosis tersimpan. Tekan Mulai Operasi.':'Gunakan Ultrasound untuk mengetahui penyakit pasien.');
           $('surgTools').querySelectorAll('button').forEach(btn=>btn.disabled=!running);
           $('surgState').textContent=running?'IN SURGERY':($('surgState').textContent==='SUCCESS'?'SUCCESS':$('surgState').textContent==='FAILED'?'FAILED':'WAITING');
           if(running){
