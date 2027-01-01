@@ -2439,6 +2439,12 @@
                 <span class="badge-id" id="surgState">WAITING</span>
               </div>
               <div style="text-align:center;padding:18px 0 8px"><i class="fas fa-bed-pulse" style="font-size:68px;color:#d4af37"></i><div id="surgCondition" style="margin-top:10px;font-weight:700">Pasien menunggu operasi</div><small id="surgInstruction" style="color:var(--text-dim)">Tekan Mulai Operasi untuk memulai.</small></div>
+              <div style="margin:12px 0;padding:12px;border:1px solid rgba(212,175,55,.28);border-radius:10px;background:rgba(212,175,55,.06);text-align:left">
+                <div style="font-size:10px;letter-spacing:1px;color:#d8b85c;font-weight:800">PATIENT DIAGNOSIS</div>
+                <div id="surgDiagnosis" style="font-weight:700;margin-top:5px">Belum diperiksa</div>
+                <div style="font-size:10px;letter-spacing:1px;color:#d8b85c;font-weight:800;margin-top:12px">RECOMMENDED ACTION</div>
+                <div id="surgNextAction" style="font-size:13px;margin-top:5px;color:var(--text-dim)">Gunakan Ultrasound untuk mengetahui penyakit pasien.</div>
+              </div>
               <div class="surg-vitals">
                 <div class="surg-vital"><small>HEART RATE</small><b id="surgHeart">--</b><small>BPM</small></div>
                 <div class="surg-vital"><small>TEMPERATURE</small><b id="surgTemp">--</b><small>°C</small></div>
@@ -3025,27 +3031,60 @@
           $('surgTemp').textContent=fever?'101.8':'98.6';
         }
         function statusText(){
+          if(!diagnosed)return 'Belum diperiksa — gunakan Ultrasound';
           const flags=[];
-          if(!diagnosed)flags.push('Undiagnosed');
           if(heartStopped)flags.push('Heart stopped');
           if(viewBlocked)flags.push("Can't see");
-          if(!asleep)flags.push('Awake');
           if(bleeding)flags.push('Losing blood');
           if(fever)flags.push('Fever');
           if(unsanitary)flags.push('Unsanitary');
           if(broken)flags.push('Broken bone');
           if(shattered)flags.push('Shattered bone');
           if(loveStruck)flags.push('Love Struck');
-          return flags.length?flags.join(' • '):'Condition stable — complete the operation';
+          return flags.length?flags.join(' • '):'Kondisi utama sudah stabil';
+        }
+        function nextAction(){
+          if(!diagnosed)return '🔎 Gunakan Ultrasound untuk mengetahui penyakit pasien.';
+          if(heartStopped)return '⚡ Gunakan Defibrillator untuk mengembalikan detak jantung.';
+          if(viewBlocked)return '🧽 Gunakan Sponge untuk membersihkan pandangan.';
+          if(unsanitary)return '🧴 Gunakan Antiseptic untuk membersihkan area operasi.';
+          if(flu&&!labDone)return '🧪 Gunakan Lab Kit untuk memeriksa flu.';
+          if(fever&&labDone)return '💊 Gunakan Antibiotics untuk mengatasi demam.';
+          if(shattered){
+            if(!asleep)return '💉 Gunakan Anesthetic agar pasien tertidur.';
+            if(incisions<1)return '🔪 Gunakan Scalpel untuk membuat sayatan.';
+            return '📌 Gunakan Pins untuk menstabilkan tulang remuk.';
+          }
+          if(broken)return '🦴 Gunakan Splint untuk memperbaiki tulang patah.';
+          if(bleeding&&incisions===0)return '🩸 Gunakan Transfusion untuk memulihkan darah pasien.';
+          if(bleeding&&incisions>0)return '🗜️ Gunakan Clamp untuk menghentikan pendarahan.';
+          if(incisions>0)return '🪡 Gunakan Stitches untuk menutup sayatan.';
+          if(loveStruck)return '🔨 Gunakan Love Mallet untuk menghilangkan Love Struck.';
+          return '✅ Kondisi pasien sudah stabil. Selesaikan operasi.';
+        }
+        function diagnosisText(){
+          if(!diagnosed)return 'Belum diperiksa';
+          const issues=[];
+          if(heartStopped)issues.push('Jantung berhenti');
+          if(flu)issues.push('Flu');
+          if(fever)issues.push('Demam');
+          if(unsanitary)issues.push('Area operasi kotor');
+          if(shattered)issues.push('Tulang remuk');
+          else if(broken)issues.push('Tulang patah');
+          if(bleeding)issues.push('Kehilangan darah');
+          if(loveStruck)issues.push('Love Struck');
+          return issues.length?issues.join(' • '):'Tidak ada masalah tersisa';
         }
         function render(){
           updateVitals();
           $('surgCondition').textContent=statusText();
+          $('surgDiagnosis').textContent=diagnosisText();
+          $('surgNextAction').textContent=running?nextAction():(diagnosed?'Operasi belum dimulai.':'Gunakan Ultrasound untuk mengetahui penyakit pasien.');
           $('surgTools').querySelectorAll('button').forEach(btn=>btn.disabled=!running);
-          $('surgState').textContent=running?'IN SURGERY':($('surgState').textContent==='SUCCESS'?'SUCCESS':'WAITING');
+          $('surgState').textContent=running?'IN SURGERY':($('surgState').textContent==='SUCCESS'?'SUCCESS':$('surgState').textContent==='FAILED'?'FAILED':'WAITING');
           if(running){
             $('surgStepTitle').textContent='Patient status';
-            $('surgStepHint').textContent='Pilih alat berdasarkan kondisi pasien. Gunakan Ultrasound untuk diagnosis.';
+            $('surgStepHint').textContent=nextAction();
             $('surgInstruction').textContent=statusText();
           }
         }
@@ -3123,7 +3162,7 @@
             running=false;$('surgState').textContent='SUCCESS';$('surgCondition').textContent='Operasi berhasil!';$('surgStepTitle').textContent='Surgery Completed';$('surgStepHint').textContent='Skor akhir: '+score+' poin.';$('surgInstruction').textContent='Pasien berhasil melewati simulasi.';log('SURGERY SUCCESS — skor '+score+' poin.','good');
           }else if(running&&health>0){
             $('surgStepTitle').textContent='Turn '+turn+' — '+caseData.name;
-            $('surgStepHint').textContent='Diagnosis: '+(diagnosed?'sudah diketahui':'belum diketahui')+'. Pilih tindakan yang sesuai.';
+            $('surgStepHint').textContent=nextAction();
           }
           render();
         }
