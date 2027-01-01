@@ -2894,49 +2894,157 @@
       document.getElementById('rgbaA').addEventListener('input', updateRGBA);
 
 
-      // GROWtopia SURGERY PRACTICE SIMULATOR
+      // GROWtopia SURGERY PRACTICE SIMULATOR - FULL TOOLSET
       (function initSurgerySimulator(){
-        const $ = id => document.getElementById(id);
-        const steps = [
-          {tool:'Anesthetic',title:'Beri anestesi',hint:'Gunakan Anesthetic sesuai instruksi.',heart:78,temp:'37.1'},
-          {tool:'Sponge',title:'Bersihkan area operasi',hint:'Gunakan Sponge untuk membersihkan area tindakan.',heart:76,temp:'37.1'},
-          {tool:'Scalpel',title:'Lakukan sayatan',hint:'Gunakan Scalpel untuk melanjutkan simulasi.',heart:82,temp:'37.2'},
-          {tool:'Antiseptic',title:'Gunakan antiseptik',hint:'Gunakan Antiseptic untuk membersihkan area operasi.',heart:80,temp:'37.0'},
-          {tool:'Antibiotics',title:'Berikan antibiotik',hint:'Gunakan Antibiotics sebelum menutup luka.',heart:78,temp:'37.0'},
-          {tool:'Stitches',title:'Tutup luka',hint:'Gunakan Stitches untuk menyelesaikan operasi.',heart:74,temp:'36.9'}
+        const $=id=>document.getElementById(id);
+        const tools=[
+          ['Defibrillator','fa-bolt','Restart stopped heart'],
+          ['Sponge','fa-bandage','Clear the operation view'],
+          ['Anesthetic','fa-syringe','Put patient to sleep'],
+          ['Stitches','fa-grip-lines','Stop bleeding and close incisions'],
+          ['Scalpel','fa-scissors','Make an incision while unconscious'],
+          ['Ultrasound','fa-wave-square','Diagnose the patient and bones'],
+          ['Antiseptic','fa-pump-medical','Disinfect operation site'],
+          ['Lab Kit','fa-vial','Test for flu and unlock antibiotics'],
+          ['Antibiotics','fa-capsules','Treat fever after Lab Kit'],
+          ['Transfusion','fa-droplet','Restore weak pulse / blood'],
+          ['Splint','fa-bone','Repair a broken bone'],
+          ['Pins','fa-thumbtack','Repair a shattered bone after incision'],
+          ['Clamp','fa-hand','Slow bleeding after incision'],
+          ['Love Mallet','fa-heart','Remove Love Struck status']
         ];
-        const icons={Anesthetic:'fa-syringe',Scalpel:'fa-scissors',Sponge:'fa-bandage',Antibiotics:'fa-capsules',Stitches:'fa-grip-lines',Antiseptic:'fa-kit-medical'};
-        let step=0,health=100,running=false,score=0;
+        let running=false,health=100,score=0,turn=0,caseData=null,diagnosed=false,asleep=false,incisions=0,bleeding=false,fever=false,flu=false,broken=false,shattered=false,heartStopped=false,unsanitary=false,viewBlocked=false,loveStruck=false,labDone=false,antibioticsDone=false;
+        const cases=[
+          {name:'Flu & Fever',fever:true,flu:true,unsanitary:true,desc:'Patient has a rising fever.'},
+          {name:'Fracture',broken:true,desc:'Patient may have a bone injury. Diagnose first.'},
+          {name:'Shattered Bone',shattered:true,desc:'Patient has a serious bone injury.'},
+          {name:'Blood Loss',bleeding:true,desc:'Patient has a weak pulse and blood loss.'},
+          {name:'Cardiac Emergency',heartStopped:true,desc:'Patient has a critical heart condition.'},
+          {name:'Love Struck',loveStruck:true,desc:'Patient is affected by Love Struck.'},
+          {name:'Complex Surgery',fever:true,flu:true,unsanitary:true,shattered:true,bleeding:true,desc:'Multiple conditions detected. Diagnose carefully.'}
+        ];
         function log(msg,kind){const box=$('surgLog'),line=document.createElement('div');line.className=kind||'';line.textContent=msg;box.appendChild(line);box.scrollTop=box.scrollHeight;}
-        function render(){
+        function updateVitals(){
           $('surgHealthText').textContent=health+'%';$('surgHealthBar').style.width=health+'%';
           $('surgHealthBar').style.background=health<35?'#e35d6a':'linear-gradient(90deg,#b78b24,#f0d27a)';
-          $('surgTools').querySelectorAll('button').forEach(b=>b.disabled=!running);
-          if(running){$('surgStepTitle').textContent='Step '+(step+1)+' / '+steps.length+': '+steps[step].title;$('surgStepHint').textContent=steps[step].hint;$('surgInstruction').textContent=steps[step].title;$('surgState').textContent='IN SURGERY';}
+          $('surgHeart').textContent=heartStopped?'STOP':(bleeding?'WEAK':'82');
+          $('surgTemp').textContent=fever?'101.8':'98.6';
+        }
+        function statusText(){
+          const flags=[];
+          if(!diagnosed)flags.push('Undiagnosed');
+          if(heartStopped)flags.push('Heart stopped');
+          if(viewBlocked)flags.push("Can't see");
+          if(!asleep)flags.push('Awake');
+          if(bleeding)flags.push('Losing blood');
+          if(fever)flags.push('Fever');
+          if(unsanitary)flags.push('Unsanitary');
+          if(broken)flags.push('Broken bone');
+          if(shattered)flags.push('Shattered bone');
+          if(loveStruck)flags.push('Love Struck');
+          return flags.length?flags.join(' • '):'Condition stable — complete the operation';
+        }
+        function render(){
+          updateVitals();
+          $('surgCondition').textContent=statusText();
+          $('surgTools').querySelectorAll('button').forEach(btn=>btn.disabled=!running);
+          $('surgState').textContent=running?'IN SURGERY':($('surgState').textContent==='SUCCESS'?'SUCCESS':'WAITING');
+          if(running){
+            $('surgStepTitle').textContent='Patient status';
+            $('surgStepHint').textContent='Pilih alat berdasarkan kondisi pasien. Gunakan Ultrasound untuk diagnosis.';
+            $('surgInstruction').textContent=statusText();
+          }
         }
         function reset(){
-          step=0;health=100;running=false;score=0;
+          running=false;health=100;score=0;turn=0;diagnosed=false;asleep=false;incisions=0;bleeding=false;fever=false;flu=false;broken=false;shattered=false;heartStopped=false;unsanitary=false;viewBlocked=false;loveStruck=false;labDone=false;antibioticsDone=false;
+          caseData=cases[Math.floor(Math.random()*cases.length)];
+          Object.keys(caseData).forEach(k=>{if(typeof caseData[k]==='boolean'&&k!=='desc')window.__unused=k;});
+          fever=!!caseData.fever;flu=!!caseData.flu;unsanitary=!!caseData.unsanitary;broken=!!caseData.broken;shattered=!!caseData.shattered;bleeding=!!caseData.bleeding;heartStopped=!!caseData.heartStopped;loveStruck=!!caseData.loveStruck;
           $('surgPatientName').textContent='Patient #'+String(Math.floor(Math.random()*899)+100);
           $('surgHeart').textContent='--';$('surgTemp').textContent='--';$('surgCondition').textContent='Pasien menunggu operasi';
           $('surgInstruction').textContent='Tekan Mulai Operasi untuk memulai.';
-          $('surgStepTitle').textContent='Belum dimulai';$('surgStepHint').textContent='Instruksi tindakan akan muncul di sini.';
+          $('surgStepTitle').textContent='Belum dimulai';$('surgStepHint').textContent='Pilih alat sesuai kondisi pasien.';
           $('surgState').textContent='WAITING';$('surgLog').textContent='Log operasi akan tampil di sini.';render();
         }
-        $('surgStart').addEventListener('click',()=>{if(running)return;reset();running=true;$('surgCondition').textContent='Operasi sedang berlangsung';$('surgHeart').textContent='82';$('surgTemp').textContent='37.0';log('Operasi dimulai. Ikuti instruksi dan pilih alat yang tepat.','good');render();});
-        $('surgReset').addEventListener('click',reset);
-        $('surgTools').innerHTML=Object.keys(icons).map(t=>'<button class="surg-tool" data-tool="'+t+'" disabled><i class="fas '+icons[t]+'"></i>'+t+'</button>').join('');
-        $('surgTools').addEventListener('click',e=>{
-          const btn=e.target.closest('button[data-tool]');if(!btn||!running)return;
-          const chosen=btn.dataset.tool,expected=steps[step];
-          if(chosen===expected.tool){
-            score+=100;log('✓ '+chosen+' digunakan dengan benar.','good');$('surgHeart').textContent=expected.heart;$('surgTemp').textContent=expected.temp;step++;
-            if(step>=steps.length){running=false;$('surgState').textContent='SUCCESS';$('surgCondition').textContent='Operasi berhasil!';$('surgStepTitle').textContent='Surgery Completed';$('surgStepHint').textContent='Skor akhir: '+score+' poin.';$('surgInstruction').textContent='Pasien berhasil melewati simulasi.';log('OPERASI BERHASIL — skor '+score+' poin.','good');render();}
-            else render();
-          }else{
-            health=Math.max(0,health-15);log('✕ Alat kurang tepat. Kondisi pasien menurun (-15%).','bad');$('surgHeart').textContent='!';$('surgTemp').textContent='!';render();
-            if(health<=0){running=false;$('surgState').textContent='FAILED';$('surgCondition').textContent='Simulasi gagal';$('surgStepTitle').textContent='Patient Unstable';$('surgStepHint').textContent='Tekan Reset untuk mencoba lagi.';log('SIMULASI GAGAL — kondisi pasien mencapai 0%.','bad');render();}
+        function fail(reason){
+          health=Math.max(0,health-18);log('✕ '+reason+' (-18% health).','bad');
+          if(health<=0){running=false;$('surgState').textContent='FAILED';$('surgStepTitle').textContent='Patient Unstable';$('surgStepHint').textContent='Simulasi gagal. Tekan Reset untuk pasien baru.';log('SURGERY FAILED.','bad');}
+          render();
+        }
+        function useTool(name){
+          if(name==='Ultrasound'){
+            if(diagnosed)return fail('Ultrasound hanya digunakan sekali');
+            diagnosed=true;score+=100;log('✓ Diagnosis: '+caseData.name+'. Kondisi pasien terungkap.','good');
+          }else if(name==='Defibrillator'){
+            if(!heartStopped)return fail('Defibrillator hanya untuk kondisi heart stopped');
+            heartStopped=false;score+=100;log('✓ Jantung kembali berdetak.','good');
+          }else if(name==='Sponge'){
+            if(!viewBlocked)return fail('Pandangan operasi belum terhalang');
+            viewBlocked=false;score+=50;log('✓ Area operasi kembali terlihat.','good');
+          }else if(name==='Anesthetic'){
+            if(asleep)return fail('Pasien sudah tidak sadar');
+            asleep=true;score+=50;log('✓ Pasien tertidur. Scalpel sekarang dapat digunakan.','good');
+          }else if(name==='Scalpel'){
+            if(!asleep)return fail('Pasien harus tidak sadar sebelum menggunakan Scalpel');
+            if(incisions>=2)return fail('Jumlah sayatan simulasi sudah cukup');
+            incisions++;bleeding=true;score+=75;log('✓ Sayatan dibuat. Perhatikan kondisi bleeding.','good');
+          }else if(name==='Stitches'){
+            if(!bleeding&&incisions===0)return fail('Tidak ada pendarahan atau sayatan untuk dijahit');
+            bleeding=false;if(incisions>0)incisions--;score+=75;log('✓ Pendarahan dikendalikan dan sayatan ditutup.','good');
+          }else if(name==='Clamp'){
+            if(incisions<1)return fail('Clamp membutuhkan setidaknya satu sayatan');
+            if(!bleeding)return fail('Pasien tidak sedang kehilangan darah');
+            bleeding=false;score+=50;log('✓ Pembuluh darah dijepit; kehilangan darah melambat.','good');
+          }else if(name==='Antiseptic'){
+            if(!unsanitary)return fail('Area operasi sudah bersih');
+            unsanitary=false;score+=75;log('✓ Area operasi didisinfeksi.','good');
+          }else if(name==='Lab Kit'){
+            if(!flu)return fail('Lab Kit tidak diperlukan pada diagnosis ini');
+            if(labDone)return fail('Lab Kit sudah digunakan');
+            labDone=true;score+=75;log('✓ Tes laboratorium selesai. Antibiotics terbuka.','good');
+          }else if(name==='Antibiotics'){
+            if(!labDone)return fail('Gunakan Lab Kit terlebih dahulu');
+            if(!fever)return fail('Pasien tidak mengalami demam');
+            fever=false;antibioticsDone=true;score+=100;log('✓ Demam berhasil ditangani.','good');
+          }else if(name==='Transfusion'){
+            if(!bleeding)return fail('Transfusion hanya diperlukan saat pulse lemah akibat kehilangan darah');
+            bleeding=false;score+=75;log('✓ Transfusion memulihkan volume darah pasien.','good');
+          }else if(name==='Splint'){
+            if(!diagnosed)return fail('Gunakan Ultrasound untuk diagnosis terlebih dahulu');
+            if(!broken)return fail('Tidak ditemukan tulang patah');
+            broken=false;score+=100;log('✓ Fraktur berhasil diperbaiki.','good');
+          }else if(name==='Pins'){
+            if(!diagnosed||incisions<1)return fail('Pins membutuhkan diagnosis dan setidaknya satu sayatan');
+            if(!shattered)return fail('Tidak ditemukan tulang remuk');
+            shattered=false;broken=true;score+=100;log('✓ Tulang remuk distabilkan menjadi patah. Lanjutkan dengan Splint.','good');
+          }else if(name==='Love Mallet'){
+            if(!loveStruck)return fail('Pasien tidak terkena Love Struck');
+            loveStruck=false;score+=100;log('✓ Status Love Struck dihilangkan.','good');
           }
+          turn++;
+          if(turn%3===0&&running&&!asleep){viewBlocked=true;log('! Pandangan mulai kabur — gunakan Sponge.','bad');}
+          if(turn%4===0&&running&&!antibioticsDone&&unsanitary){fever=true;log('! Area kotor memicu demam.','bad');}
+          const resolved=diagnosed&&!heartStopped&&!fever&&!unsanitary&&!bleeding&&!broken&&!shattered&&!loveStruck&&!viewBlocked&&incisions===0;
+          if(resolved){
+            running=false;$('surgState').textContent='SUCCESS';$('surgCondition').textContent='Operasi berhasil!';$('surgStepTitle').textContent='Surgery Completed';$('surgStepHint').textContent='Skor akhir: '+score+' poin.';$('surgInstruction').textContent='Pasien berhasil melewati simulasi.';log('SURGERY SUCCESS — skor '+score+' poin.','good');
+          }else if(running&&health>0){
+            $('surgStepTitle').textContent='Turn '+turn+' — '+caseData.name;
+            $('surgStepHint').textContent='Diagnosis: '+(diagnosed?'sudah diketahui':'belum diketahui')+'. Pilih tindakan yang sesuai.';
+          }
+          render();
+        }
+        $('surgStart').addEventListener('click',()=>{
+          if(running)return;reset();running=true;
+          $('surgCondition').textContent=caseData.desc;
+          $('surgHeart').textContent=heartStopped?'STOP':(bleeding?'WEAK':'82');
+          $('surgTemp').textContent=fever?'101.8':'98.6';
+          $('surgStepTitle').textContent='Turn 0 — '+caseData.name;
+          $('surgStepHint').textContent='Mulai dengan membaca kondisi pasien. Gunakan Ultrasound untuk diagnosis.';
+          $('surgLog').textContent='';log('Operasi dimulai. Kasus: '+caseData.name+'.','good');render();
         });
+        $('surgReset').addEventListener('click',reset);
+        $('surgTools').innerHTML=tools.map(t=>'<button class="surg-tool" data-tool="'+t[0]+'" title="'+t[2]+'" disabled><i class="fas '+t[1]+'"></i>'+t[0]+'</button>').join('');
+        $('surgTools').addEventListener('click',e=>{const btn=e.target.closest('button[data-tool]');if(btn&&running)useTool(btn.dataset.tool);});
         reset();
       })();
 
