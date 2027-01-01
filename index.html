@@ -2140,6 +2140,7 @@
         <div class="burger-nav-item" id="nav-search" onclick="navTo('search')"><span class="nav-icon"><i class="fas fa-search"></i></span><span>Search Item</span></div>
 <div class="burger-nav-item" id="nav-tools" onclick="navTo('tools')"><span class="nav-icon"><i class="fas fa-tools"></i></span><span>Tools</span></div>
         <div class="burger-nav-item" id="nav-surgery" onclick="navTo('surgery')"><span class="nav-icon"><i class="fas fa-user-md"></i></span><span>Surgery Simulator</span></div>
+        <div class="burger-nav-item" id="nav-startopia" onclick="navTo('startopia')"><span class="nav-icon"><i class="fas fa-rocket"></i></span><span>Startopia Simulator</span></div>
         <div class="burger-nav-item" id="nav-community" onclick="navTo('community')"><span class="nav-icon"><i class="fas fa-users"></i></span><span>Community</span></div>
       </div>
     </div>
@@ -2474,6 +2475,51 @@
       </div>
 
       <!-- COMMUNITY -->
+      <div class="page" id="page-startopia">
+        <div class="glass-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div><h2 style="color:#7dd3fc"><i class="fas fa-rocket"></i> STARTOPIA SIMULATOR</h2><p style="color:var(--text-dim);font-size:12px">Star Voyage Training • Growtopia</p></div>
+            <span class="badge-id" id="staSector">ALPHA SECTOR</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0">
+            <div class="surg-vital"><small>SHIP HULL</small><b id="staHull">100%</b><div class="surg-meter"><span id="staHullBar"></span></div></div>
+            <div class="surg-vital"><small>CREW HEALTH</small><b id="staCrew">100%</b><div class="surg-meter"><span id="staCrewBar"></span></div></div>
+            <div class="surg-vital"><small>REPUTATION</small><b id="staRep">100%</b><div class="surg-meter"><span id="staRepBar"></span></div></div>
+          </div>
+          <div class="surg-patient" style="padding:16px;text-align:center">
+            <i class="fas fa-shuttle-space" style="font-size:56px;color:#7dd3fc"></i>
+            <h3 id="staMissionTitle" style="margin:10px 0;color:#7dd3fc">Starship siap berangkat</h3>
+            <p id="staMissionDesc" style="font-size:12px;color:var(--text-dim)">Pilih misi, lalu mulai Star Voyage.</p>
+            <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+              <select id="staMissionSelect" class="surg-mainbtn secondary" style="max-width:260px;color:var(--text-primary);background:#182635">
+                <option value="course">Set a Course</option><option value="hunt">Parasite Hunt</option><option value="data">Warp Data</option><option value="attack">Rebel Attack</option><option value="challenge">A Challenge?!</option><option value="outpost">Outpost Attack</option><option value="solar">Solar Impact!</option><option value="windy">Windy Days</option><option value="temple">Ancient Temple</option><option value="ghost">Ghost Ship</option><option value="bad">Bad Taste</option><option value="rescue">Ship Rescue</option>
+              </select>
+              <button class="surg-mainbtn" id="staStart">🚀 Begin Star Voyage</button><button class="surg-mainbtn secondary" id="staReset">Reset</button>
+            </div>
+          </div>
+          <div class="surg-patient" style="padding:16px;margin-top:12px">
+            <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px">VOYAGE OBJECTIVE</div>
+            <h3 id="staStepTitle" style="margin:8px 0;color:#7dd3fc">Menunggu misi</h3>
+            <p id="staStepHint" style="font-size:12px;color:var(--text-dim)">Pilih misi untuk melihat urutan tools.</p>
+            <div class="surg-tools" id="staTools"></div>
+          </div>
+          <div class="surg-log" id="staLog" style="margin-top:12px;min-height:100px">Star voyage log akan muncul di sini.</div>
+          <details style="margin-top:12px;background:rgba(56,189,248,.055);border:1px solid rgba(125,211,252,.24);border-radius:12px;padding:12px">
+            <summary style="cursor:pointer;color:#7dd3fc;font-weight:700">📖 Startopia Guide — fungsi tools & cara bermain</summary>
+            <p style="font-size:12px;color:var(--text-dim);margin:10px 0">Pilih misi dan ikuti urutan tools dari kiri ke kanan. Salah memilih tool akan mengurangi reputasi. Simulator ini untuk latihan dan tidak terhubung ke server Growtopia.</p>
+            <div style="display:grid;gap:8px;font-size:12px;line-height:1.5">
+              <div><b>AI Brain</b> — analisis, pertahanan komputer, dan serangan teknologi.</div><div><b>Cyborg Diplomat</b> — berbicara dengan alien dan meredakan konflik.</div>
+              <div><b>Galactibolt</b> — memperbaiki hull/kapal.</div><div><b>Gigablaster</b> — melindungi kru dari serangan alien.</div>
+              <div><b>Growton Torpedo</b> — menyerang kapal musuh atau makhluk besar.</div><div><b>HyperShields</b> — melindungi kapal dari serangan.</div>
+              <div><b>Quadriscanner</b> — memindai data dan objek penting.</div><div><b>Space Meds</b> — memulihkan kesehatan kru.</div>
+              <div><b>Star Supplies</b> — memulihkan reputasi dan mengalihkan perhatian makhluk.</div><div><b>Stellar Documents</b> — menangani urusan diplomatik/dokumen.</div>
+              <div><b>Tactical Drone</b> — pemindaian awal; banyak misi meminta tool ini pertama.</div><div><b>Teleporter Charge</b> — mengirim kru dalam perjalanan.</div>
+            </div>
+            <p style="font-size:11px;color:var(--text-dim);margin-top:12px">Tips: jaga Hull, Crew, dan Reputation. Hull/Crew terlalu rendah atau Reputation habis menyebabkan voyage gagal.</p>
+          </details>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:12px">Mode latihan mandiri. Mekanik dan hasil simulasi disederhanakan; bukan replika penuh Startopia asli.</div>
+        </div>
+      </div>
       <div class="page" id="page-community">
         <div class="info-card" style="text-align:center;">
           <h2>🤖 COMMUNITY HUB</h2>
@@ -2634,7 +2680,7 @@
 
       window.copyText = function(text) { copyToClipboard(text, 'Config'); };
 
-      const allPages = ['home', 'info', 'host', 'howtoplay', 'search', 'tools', 'surgery', 'community'];
+      const allPages = ['home', 'info', 'host', 'howtoplay', 'search', 'tools', 'surgery', 'startopia', 'community'];
       const navMap = {
         home: 'nav-home',
         info: 'nav-info',
@@ -3070,6 +3116,44 @@
         $('surgTools').innerHTML=tools.map(t=>'<button class="surg-tool" data-tool="'+t[0]+'" title="'+t[2]+'" disabled><img src="'+t[3]+'" alt="'+t[0]+'" loading="lazy"><span>'+t[0]+'</span></button>').join('');
         $('surgTools').addEventListener('click',e=>{const btn=e.target.closest('button[data-tool]');if(btn&&running)useTool(btn.dataset.tool);});
         reset();
+      })();
+
+      // ========== STARTOPIA TRAINING SIMULATOR ==========
+      (function initStartopia(){
+        const $=id=>document.getElementById(id);
+        const sprite={'AI Brain':'6520','Cyborg Diplomat':'6538','Galactibolt':'6522','Gigablaster':'6528','Growton Torpedo':'6540','HyperShields':'6518','Quadriscanner':'6530','Space Meds':'6524','Star Supplies':'6536','Stellar Documents':'6534','Tactical Drone':'6532','Teleporter Charge':'6526'};
+        const missions={
+          course:{name:'Set a Course',desc:'Set koordinat dan siapkan navigasi starship.',seq:['Tactical Drone','Stellar Documents']},
+          hunt:{name:'Parasite Hunt',desc:'Lacak dan singkirkan parasit di sekitar kapal.',seq:['Tactical Drone','Teleporter Charge','Quadriscanner','Gigablaster','Teleporter Charge']},
+          data:{name:'Warp Data',desc:'Kumpulkan dan analisis data selama warp.',seq:['Tactical Drone','Teleporter Charge','Quadriscanner','Teleporter Charge','Stellar Documents']},
+          attack:{name:'Rebel Attack',desc:'Bertahan dari serangan kapal pemberontak.',seq:['Tactical Drone','HyperShields','Growton Torpedo','Growton Torpedo']},
+          challenge:{name:'A Challenge?!',desc:'Hadapi rangkaian tantangan pertahanan.',seq:['Tactical Drone','HyperShields','HyperShields','HyperShields','HyperShields']},
+          outpost:{name:'Outpost Attack',desc:'Hadapi outpost musuh dan negosiasi.',seq:['Tactical Drone','Growton Torpedo','Cyborg Diplomat','Teleporter Charge','Stellar Documents','Teleporter Charge']},
+          solar:{name:'Solar Impact!',desc:'Kapal terkena dampak badai matahari.',seq:['HyperShields','Galactibolt','Space Meds','AI Brain','Tactical Drone']},
+          windy:{name:'Windy Days',desc:'Navigasi melalui badai ruang angkasa.',seq:['Tactical Drone','Teleporter Charge','Quadriscanner','Teleporter Charge']},
+          temple:{name:'Ancient Temple',desc:'Jelajahi kuil kuno dan amankan temuannya.',seq:['Tactical Drone','Cyborg Diplomat','Star Supplies','Stellar Documents']},
+          ghost:{name:'Ghost Ship',desc:'Selidiki kapal misterius yang terlantar.',seq:['Tactical Drone','Teleporter Charge','Quadriscanner','Cyborg Diplomat','Stellar Documents','Teleporter Charge']},
+          bad:{name:'Bad Taste',desc:'Selesaikan konflik diplomatik dan ancaman alien.',seq:['Teleporter Charge','Cyborg Diplomat','Stellar Documents','Gigablaster']},
+          rescue:{name:'Ship Rescue',desc:'Temukan dan selamatkan kru kapal lain.',seq:['Tactical Drone','Teleporter Charge','Quadriscanner','Space Meds','Teleporter Charge']}
+        };
+        let active=false,step=0,mission=null,hull=100,crew=100,rep=100,miles=0,score=0;
+        function log(msg,cls=''){const el=$('staLog');el.innerHTML+='<div class="'+cls+'">'+msg+'</div>';el.scrollTop=el.scrollHeight;}
+        function bars(){[['staHull',hull],['staCrew',crew],['staRep',rep]].forEach(([id,v])=>{$(id).textContent=Math.max(0,v)+'%';$(id+'Bar').style.width=Math.max(0,v)+'%';});}
+        function render(){bars();$('staTools').querySelectorAll('button').forEach(b=>b.disabled=!active);if(active&&mission){$('staStepTitle').textContent='Step '+(step+1)+' / '+mission.seq.length+' — '+mission.name;$('staStepHint').textContent='Gunakan: '+mission.seq[step]+'. Ikuti urutan misi.';}}
+        function reset(){active=false;step=0;mission=null;hull=100;crew=100;rep=100;$('staSector').textContent='ALPHA SECTOR';$('staMissionTitle').textContent='Starship siap berangkat';$('staMissionDesc').textContent='Pilih misi, lalu mulai Star Voyage.';$('staStepTitle').textContent='Menunggu misi';$('staStepHint').textContent='Pilih misi untuk melihat urutan tools.';$('staLog').textContent='Star voyage log akan muncul di sini.';bars();render();}
+        function fail(){active=false;$('staMissionTitle').textContent='Voyage Failed';$('staStepTitle').textContent='Starship harus mundur';$('staStepHint').textContent='Reputation habis. Tekan Reset untuk mencoba lagi.';log('VOYAGE FAILED — kapal gagal menyelesaikan misi.','bad');render();}
+        function useTool(name){
+          if(!active||!mission)return;
+          const expected=mission.seq[step];
+          if(name!==expected){rep=Math.max(0,rep-12);hull=Math.max(1,hull-2);log('✕ Tool salah: '+name+'. Seharusnya '+expected+'. Reputation -12%.','bad');if(rep<=0)fail();else render();return;}
+          step++;score+=100;log('✓ '+name+' berhasil digunakan. Step '+step+'/'+mission.seq.length+'.','good');
+          if(step>=mission.seq.length){active=false;miles++;score+=250;hull=Math.max(1,hull-3);crew=Math.max(1,crew-2);$('staMissionTitle').textContent='Voyage Completed!';$('staMissionDesc').textContent='Misi '+mission.name+' berhasil diselesaikan.';$('staStepTitle').textContent='Star Voyage Success';$('staStepHint').textContent='Star Miles: '+miles+' • Total Score: '+score;log('★ VOYAGE SUCCESS — +1 Star Mile, +350 score.','good');render();return;}
+          if(step%2===0){hull=Math.max(1,hull-2);crew=Math.max(1,crew-1);}render();
+        }
+        $('staStart').addEventListener('click',()=>{if(active)return;mission=missions[$('staMissionSelect').value];step=0;active=true;hull=100;crew=100;rep=100;$('staMissionTitle').textContent=mission.name;$('staMissionDesc').textContent=mission.desc;$('staLog').textContent='';log('Star voyage dimulai: '+mission.name+'.','good');render();});
+        $('staReset').addEventListener('click',reset);
+        $('staTools').innerHTML=Object.keys(sprite).map(n=>'<button class="surg-tool" data-star-tool="'+n+'" title="'+n+'" disabled><img src="https://cdn.growtopiawiki.com/sprites/'+sprite[n]+'.png" alt="'+n+'" loading="lazy"><span>'+n+'</span></button>').join('');
+        $('staTools').addEventListener('click',e=>{const b=e.target.closest('button[data-star-tool]');if(b)useTool(b.dataset.starTool);});reset();
       })();
 
       // ========== INIT ==========
