@@ -2445,6 +2445,27 @@
                 <p id="surgStepHint" style="font-size:12px;color:var(--text-dim)">Instruksi tindakan akan muncul di sini.</p>
                 <div class="surg-tools" id="surgTools"></div>
               </div>
+              <details class="surg-guide" style="margin-top:12px;background:rgba(212,175,55,.055);border:1px solid rgba(212,175,55,.24);border-radius:12px;padding:12px">
+                <summary style="cursor:pointer;color:#e6c76a;font-weight:700">📖 Guide Surgery — cara menggunakan semua tools</summary>
+                <p style="font-size:12px;color:var(--text-dim);margin:10px 0">Mulai operasi, baca kondisi pasien, lalu gunakan alat sesuai masalah. Salah memilih alat dapat mengurangi Health.</p>
+                <div style="display:grid;gap:8px;font-size:12px;line-height:1.5">
+                  <div><b>1. Ultrasound</b> — gunakan di awal untuk memeriksa dan membuka diagnosis pasien.</div>
+                  <div><b>2. Defibrillator</b> — hanya saat jantung pasien berhenti (Heart Stopped).</div>
+                  <div><b>3. Anesthetic</b> — buat pasien tertidur sebelum melakukan sayatan.</div>
+                  <div><b>4. Scalpel</b> — buat sayatan setelah pasien tertidur; sayatan dapat menyebabkan pendarahan.</div>
+                  <div><b>5. Clamp</b> — jepit sumber pendarahan setelah ada sayatan.</div>
+                  <div><b>6. Stitches</b> — hentikan pendarahan dan tutup sayatan. Ulangi jika masih ada sayatan.</div>
+                  <div><b>7. Sponge</b> — bersihkan pandangan saat layar operasi terhalang/kabur.</div>
+                  <div><b>8. Antiseptic</b> — bersihkan area operasi jika terdeteksi kotor.</div>
+                  <div><b>9. Lab Kit</b> — lakukan tes jika pasien mengalami Flu; ini membuka penggunaan Antibiotics.</div>
+                  <div><b>10. Antibiotics</b> — berikan setelah Lab Kit jika pasien masih demam.</div>
+                  <div><b>11. Transfusion</b> — pulihkan darah saat pasien mengalami kehilangan darah dan pulse lemah.</div>
+                  <div><b>12. Pins</b> — stabilkan tulang remuk setelah diagnosis dan membuat sayatan.</div>
+                  <div><b>13. Splint</b> — perbaiki tulang patah; pada kasus tulang remuk, gunakan setelah Pins.</div>
+                  <div><b>14. Love Mallet</b> — hilangkan status Love Struck jika muncul.</div>
+                </div>
+                <p style="font-size:11px;color:var(--text-dim);margin:12px 0 0">Tips: jangan gunakan alat secara acak. Perhatikan pesan error, status pasien, dan log operasi. Ini panduan untuk simulator latihan, bukan panduan medis nyata.</p>
+              </details>
               <div class="surg-log" id="surgLog" style="margin-top:12px">Log operasi akan tampil di sini.</div>
             </section>
           </div>
