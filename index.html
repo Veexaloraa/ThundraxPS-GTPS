@@ -2091,7 +2091,7 @@
     .surg-meter span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d4af37,#f0d27a);transition:width .25s}
     .surg-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
     .surg-tool{border:1px solid rgba(212,175,55,.22);background:rgba(212,175,55,.06);color:var(--text-primary);border-radius:12px;padding:12px 7px;cursor:pointer;font:600 12px Inter,sans-serif;min-height:62px}
-    .surg-tool i{display:block;color:var(--neon-cyan);font-size:18px;margin-bottom:6px}
+    .surg-tool img{display:block;width:36px;height:36px;object-fit:contain;image-rendering:pixelated;margin:0 auto 6px}.surg-tool span{display:block}
     .surg-tool:disabled{opacity:.35;cursor:not-allowed}
     .surg-log{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px;min-height:120px;max-height:190px;overflow:auto;font-size:12px;color:var(--text-dim);line-height:1.7}
     .surg-log .good{color:#7ee0a0}.surg-log .bad{color:#ff8585}
@@ -2448,7 +2448,7 @@
               <div class="surg-log" id="surgLog" style="margin-top:12px">Log operasi akan tampil di sini.</div>
             </section>
           </div>
-          <div style="margin-top:14px;font-size:11px;color:var(--text-dim)">Catatan: urutan prosedur merupakan mode latihan sederhana untuk dashboard, bukan replika penuh mekanik atau instruksi medis nyata.</div>
+          <div style="margin-top:14px;font-size:11px;color:var(--text-dim)">Catatan: urutan prosedur merupakan mode latihan sederhana untuk dashboard, bukan replika penuh mekanik atau instruksi medis nyata. Sprite item: Growtopia Wiki.</div>
         </div>
       </div>
 
@@ -2901,20 +2901,20 @@
       (function initSurgerySimulator(){
         const $=id=>document.getElementById(id);
         const tools=[
-          ['Defibrillator','fa-bolt','Restart stopped heart'],
-          ['Sponge','fa-bandage','Clear the operation view'],
-          ['Anesthetic','fa-syringe','Put patient to sleep'],
-          ['Stitches','fa-grip-lines','Stop bleeding and close incisions'],
-          ['Scalpel','fa-scissors','Make an incision while unconscious'],
-          ['Ultrasound','fa-wave-square','Diagnose the patient and bones'],
-          ['Antiseptic','fa-pump-medical','Disinfect operation site'],
-          ['Lab Kit','fa-vial','Test for flu and unlock antibiotics'],
-          ['Antibiotics','fa-capsules','Treat fever after Lab Kit'],
-          ['Transfusion','fa-droplet','Restore weak pulse / blood'],
-          ['Splint','fa-bone','Repair a broken bone'],
-          ['Pins','fa-thumbtack','Repair a shattered bone after incision'],
-          ['Clamp','fa-hand','Slow bleeding after incision'],
-          ['Love Mallet','fa-heart','Remove Love Struck status']
+          ['Defibrillator','fa-bolt','Restart stopped heart','https://cdn.growtopiawiki.com/sprites/4312.png'],
+          ['Sponge','fa-bandage','Clear the operation view','https://cdn.growtopiawiki.com/sprites/1258.png'],
+          ['Anesthetic','fa-syringe','Put patient to sleep','https://cdn.growtopiawiki.com/sprites/1262.png'],
+          ['Stitches','fa-grip-lines','Stop bleeding and close incisions','https://cdn.growtopiawiki.com/sprites/1270.png'],
+          ['Scalpel','fa-scissors','Make an incision while unconscious','https://cdn.growtopiawiki.com/sprites/1260.png'],
+          ['Ultrasound','fa-wave-square','Diagnose the patient and bones','https://cdn.growtopiawiki.com/sprites/4316.png'],
+          ['Antiseptic','fa-pump-medical','Disinfect operation site','https://cdn.growtopiawiki.com/sprites/1264.png'],
+          ['Lab Kit','fa-vial','Test for flu and unlock antibiotics','https://cdn.growtopiawiki.com/sprites/4318.png'],
+          ['Antibiotics','fa-capsules','Treat fever after Lab Kit','https://cdn.growtopiawiki.com/sprites/1266.png'],
+          ['Transfusion','fa-droplet','Restore weak pulse / blood','https://cdn.growtopiawiki.com/sprites/4310.png'],
+          ['Splint','fa-bone','Repair a broken bone','https://cdn.growtopiawiki.com/sprites/1268.png'],
+          ['Pins','fa-thumbtack','Repair a shattered bone after incision','https://cdn.growtopiawiki.com/sprites/4308.png'],
+          ['Clamp','fa-hand','Slow bleeding after incision','https://cdn.growtopiawiki.com/sprites/4314.png'],
+          ['Love Mallet','fa-heart','Remove Love Struck status','https://cdn.growtopiawiki.com/sprites/9310.png']
         ];
         let running=false,health=100,score=0,turn=0,caseData=null,diagnosed=false,asleep=false,incisions=0,bleeding=false,fever=false,flu=false,broken=false,shattered=false,heartStopped=false,unsanitary=false,viewBlocked=false,loveStruck=false,labDone=false,antibioticsDone=false;
         const cases=[
@@ -3046,7 +3046,7 @@
           $('surgLog').textContent='';log('Operasi dimulai. Kasus: '+caseData.name+'.','good');render();
         });
         $('surgReset').addEventListener('click',reset);
-        $('surgTools').innerHTML=tools.map(t=>'<button class="surg-tool" data-tool="'+t[0]+'" title="'+t[2]+'" disabled><i class="fas '+t[1]+'"></i>'+t[0]+'</button>').join('');
+        $('surgTools').innerHTML=tools.map(t=>'<button class="surg-tool" data-tool="'+t[0]+'" title="'+t[2]+'" disabled><img src="'+t[3]+'" alt="'+t[0]+'" loading="lazy"><span>'+t[0]+'</span></button>').join('');
         $('surgTools').addEventListener('click',e=>{const btn=e.target.closest('button[data-tool]');if(btn&&running)useTool(btn.dataset.tool);});
         reset();
       })();
