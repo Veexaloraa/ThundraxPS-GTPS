@@ -2814,6 +2814,31 @@
       const worldSearchBtn = document.getElementById('searchWorldBtn');
       const worldFinderResult = document.getElementById('worldFinderResult');
 
+      function extractWorldList(payload) {
+        const candidates = [
+          payload,
+          payload?.worlds,
+          payload?.data,
+          payload?.data?.worlds,
+          payload?.result,
+          payload?.result?.worlds,
+          payload?.items,
+          payload?.list,
+          payload?.world_list,
+          payload?.data?.items,
+          payload?.data?.list
+        ];
+        for (const candidate of candidates) {
+          if (Array.isArray(candidate)) return candidate;
+        }
+        return [];
+      }
+
+      function getWorldName(world) {
+        if (typeof world === 'string') return world.trim();
+        return String(world?.name ?? world?.world_name ?? world?.worldName ?? world?.world ?? world?.id ?? '').trim();
+      }
+
       async function searchWorld() {
         const query = (worldInput?.value || '').trim().toUpperCase();
         if (!query) {
@@ -2827,21 +2852,39 @@
         worldFinderResult.innerHTML = '<div class="info-highlight"><i class="fas fa-circle-notch fa-spin"></i> Mengambil daftar world...</div>';
 
         try {
-          const data = await fetchJSON(API_WORLDS);
-          const worlds = Array.isArray(data) ? data : (Array.isArray(data?.worlds) ? data.worlds : []);
+          const response = await fetch(API_WORLDS, { cache: 'no-store' });
+          const raw = await response.text();
+          if (!response.ok) {
+            throw new Error('API merespons HTTP ' + response.status);
+          }
+
+          let data;
+          try { data = JSON.parse(raw); }
+          catch { throw new Error('Respons API bukan JSON yang valid'); }
+
+          const worlds = extractWorldList(data);
           if (!worlds.length) {
-            worldFinderResult.innerHTML = '<div class="info-highlight">Daftar world belum tersedia dari API. Coba lagi nanti.</div>';
+            const detail = data?.message || data?.error || data?.detail || 'API tidak mengirim daftar world.';
+            worldFinderResult.innerHTML = '<div class="info-highlight"><i class="fas fa-exclamation-triangle"></i> ' +
+              String(detail).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) +
+              '<br><small style="opacity:.75;">Endpoint: g-api/8451/worlds</small></div>';
             return;
           }
 
-          const matches = worlds.filter(w => String(w?.name || '').toUpperCase().includes(query))
-            .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+          const normalized = worlds.map(w => ({
+            raw: w,
+            name: getWorldName(w),
+            players: Number(w?.players ?? w?.player_count ?? w?.players_online ?? w?.online ?? 0) || 0
+          })).filter(w => w.name);
+
+          const matches = normalized.filter(w => w.name.toUpperCase().includes(query))
+            .sort((a, b) => a.name.localeCompare(b.name))
             .slice(0, 30);
 
           if (!matches.length) {
             worldFinderResult.innerHTML = '<div class="info-highlight"><i class="fas fa-search"></i> World "' +
               query.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) +
-              '" tidak ditemukan.</div>';
+              '" tidak ditemukan. <small style="opacity:.75;">' + normalized.length + ' world berhasil dimuat dari API.</small></div>';
             return;
           }
 
@@ -2850,9 +2893,9 @@
           worldFinderResult.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;color:var(--text-dim);font-size:12px;"><span>' +
             matches.length + ' hasil ditampilkan</span><span>ThundraxPS · World Directory</span></div>' +
             matches.map(w => {
-              const name = esc(w.name || 'UNKNOWN');
-              const players = Number(w.players || w.player_count || 0);
-              const category = getCategory(String(w.name || ''));
+              const name = esc(w.name);
+              const players = w.players;
+              const category = getCategory(w.name);
               const online = players > 0;
               return '<div class="glass-card" style="margin-bottom:12px;padding:18px;">' +
                 '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
@@ -2866,7 +2909,10 @@
                 '</div></div>';
             }).join('');
         } catch (err) {
-          worldFinderResult.innerHTML = '<div class="info-highlight">Gagal mencari world. Periksa koneksi lalu coba lagi.</div>';
+          const message = err?.message || 'Koneksi gagal';
+          worldFinderResult.innerHTML = '<div class="info-highlight"><i class="fas fa-exclamation-triangle"></i> ' +
+            String(message).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) +
+            '<br><small style="opacity:.75;">Coba refresh halaman. Jika tetap gagal, kemungkinan API world sedang tidak bisa diakses.</small></div>';
         } finally {
           worldSearchBtn.disabled = false;
           worldSearchBtn.innerHTML = '<i class="fas fa-search"></i> Search';
