@@ -322,6 +322,10 @@
       box-shadow: inset 0 0 30px rgba(212, 175, 55, 0.04);
     }
 
+    .mini-games-submenu{display:none;margin:0 0 5px 20px;padding-left:8px;border-left:1px solid rgba(212,175,55,.25)}
+    .mini-games-submenu.open{display:block}
+    .mini-game-child{padding:10px 12px;font-size:13px}
+    #nav-minigames.active{color:var(--neon-cyan);background:rgba(212,175,55,.08)}
     .burger-nav-item .nav-icon {
       width: 28px;
       height: 28px;
@@ -2139,8 +2143,11 @@
         <div class="burger-nav-item" id="nav-howtoplay" onclick="navTo('howtoplay')"><span class="nav-icon"><i class="fas fa-gamepad"></i></span><span>How to Play</span></div>
         <div class="burger-nav-item" id="nav-search" onclick="navTo('search')"><span class="nav-icon"><i class="fas fa-search"></i></span><span>Search Item</span></div>
 <div class="burger-nav-item" id="nav-tools" onclick="navTo('tools')"><span class="nav-icon"><i class="fas fa-tools"></i></span><span>Tools</span></div>
-        <div class="burger-nav-item" id="nav-surgery" onclick="navTo('surgery')"><span class="nav-icon"><i class="fas fa-user-md"></i></span><span>Surgery Simulator</span></div>
-        <div class="burger-nav-item" id="nav-startopia" onclick="navTo('startopia')"><span class="nav-icon"><i class="fas fa-rocket"></i></span><span>Startopia Simulator</span></div>
+        <div class="burger-nav-item" id="nav-minigames" onclick="toggleMiniGames()"><span class="nav-icon"><i class="fas fa-gamepad"></i></span><span style="flex:1">Mini Game</span><i class="fas fa-chevron-down" id="miniGamesChevron" style="font-size:11px;transition:transform .2s"></i></div>
+        <div id="miniGamesSubmenu" class="mini-games-submenu">
+          <div class="burger-nav-item mini-game-child" id="nav-surgery" onclick="navTo('surgery')"><span class="nav-icon"><i class="fas fa-user-md"></i></span><span>Surgery</span></div>
+          <div class="burger-nav-item mini-game-child" id="nav-startopia" onclick="navTo('startopia')"><span class="nav-icon"><i class="fas fa-rocket"></i></span><span>Startopia</span></div>
+        </div>
         <div class="burger-nav-item" id="nav-community" onclick="navTo('community')"><span class="nav-icon"><i class="fas fa-users"></i></span><span>Community</span></div>
       </div>
     </div>
@@ -2693,10 +2700,25 @@
         community: 'nav-community'
       };
 
+      window.toggleMiniGames = function(){
+        const menu=document.getElementById('miniGamesSubmenu');
+        const arrow=document.getElementById('miniGamesChevron');
+        const parent=document.getElementById('nav-minigames');
+        const open=menu.classList.toggle('open');
+        arrow.style.transform=open?'rotate(180deg)':'rotate(0deg)';
+        parent.classList.toggle('active',open);
+      };
+
       window.navTo = function(p) {
         closeBurger();
         allPages.forEach(i => document.getElementById('page-' + i)?.classList.remove('active'));
         document.getElementById('page-' + p)?.classList.add('active');
+        const miniParent=document.getElementById('nav-minigames');
+        const miniSub=document.getElementById('miniGamesSubmenu');
+        const miniArrow=document.getElementById('miniGamesChevron');
+        const inMiniGame=(p==='surgery'||p==='startopia');
+        miniParent?.classList.toggle('active',inMiniGame);
+        if(inMiniGame){miniSub?.classList.add('open');if(miniArrow)miniArrow.style.transform='rotate(180deg)';}
         for (const [k, id] of Object.entries(navMap)) {
           const item = document.getElementById(id);
           if (item) {
