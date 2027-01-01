@@ -2080,7 +2080,26 @@
     .burger-btn { background: rgba(212,175,55,.08); border-color: rgba(212,175,55,.3); }
     .burger-line { background: #d4af37; box-shadow: none; }
 
-  </style>
+
+    /* SURGERY SIMULATOR */
+    .surg-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:18px;position:relative;z-index:2}
+    .surg-patient{background:linear-gradient(145deg,rgba(35,25,15,.92),rgba(10,10,18,.95));border:1px solid rgba(212,175,55,.2);border-radius:20px;padding:20px;min-height:260px}
+    .surg-vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+    .surg-vital{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px;text-align:center}
+    .surg-vital b{display:block;color:var(--neon-cyan);font-size:20px;margin-top:5px}
+    .surg-meter{height:9px;background:rgba(255,255,255,.08);border-radius:20px;overflow:hidden;margin-top:7px}
+    .surg-meter span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d4af37,#f0d27a);transition:width .25s}
+    .surg-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+    .surg-tool{border:1px solid rgba(212,175,55,.22);background:rgba(212,175,55,.06);color:var(--text-primary);border-radius:12px;padding:12px 7px;cursor:pointer;font:600 12px Inter,sans-serif;min-height:62px}
+    .surg-tool i{display:block;color:var(--neon-cyan);font-size:18px;margin-bottom:6px}
+    .surg-tool:disabled{opacity:.35;cursor:not-allowed}
+    .surg-log{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px;min-height:120px;max-height:190px;overflow:auto;font-size:12px;color:var(--text-dim);line-height:1.7}
+    .surg-log .good{color:#7ee0a0}.surg-log .bad{color:#ff8585}
+    .surg-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .surg-mainbtn{border:0;border-radius:12px;padding:12px 18px;background:linear-gradient(135deg,#b78b24,#f0d27a);color:#211707;font-weight:800;cursor:pointer}
+    .surg-mainbtn.secondary{background:rgba(255,255,255,.08);color:var(--text-primary);border:1px solid rgba(255,255,255,.12)}
+    @media(max-width:720px){.surg-layout{grid-template-columns:1fr}.surg-tools{grid-template-columns:repeat(2,1fr)}.surg-vitals{gap:6px}.surg-vital{padding:9px 4px}}
+\n  </style>
 </head>
 <body oncontextmenu="return false">
   <canvas id="particleCanvas"></canvas>
@@ -2118,7 +2137,7 @@
         <div class="burger-nav-item" id="nav-host" onclick="navTo('host')"><span class="nav-icon"><i class="fas fa-plug"></i></span><span>Host</span></div>
         <div class="burger-nav-item" id="nav-howtoplay" onclick="navTo('howtoplay')"><span class="nav-icon"><i class="fas fa-gamepad"></i></span><span>How to Play</span></div>
         <div class="burger-nav-item" id="nav-search" onclick="navTo('search')"><span class="nav-icon"><i class="fas fa-search"></i></span><span>Search Item</span></div>
-<div class="burger-nav-item" id="nav-tools" onclick="navTo('tools')"><span class="nav-icon"><i class="fas fa-tools"></i></span><span>Tools</span></div>
+<div class="burger-nav-item" id="nav-tools" onclick="navTo('tools')"><span class="nav-icon"><i class="fas fa-tools"></i></span><span>Tools</span></div>\n        <div class="burger-nav-item" id="nav-surgery" onclick="navTo('surgery')"><span class="nav-icon"><i class="fas fa-user-md"></i></span><span>Surgery Simulator</span></div>
         <div class="burger-nav-item" id="nav-community" onclick="navTo('community')"><span class="nav-icon"><i class="fas fa-users"></i></span><span>Community</span></div>
       </div>
     </div>
@@ -2397,7 +2416,40 @@
         </div>
       </div>
 
-      <!-- COMMUNITY -->
+
+      <!-- SURGERY SIMULATOR -->
+      <div class="page" id="page-surgery">
+        <div class="info-card">
+          <h2><i class="fas fa-user-md" style="color:var(--neon-cyan)"></i> Growtopia Surgery Simulator</h2>
+          <p>Latihan mini-game surgery bergaya Growtopia. Pilih alat sesuai instruksi, jaga kondisi pasien, dan selesaikan prosedur. Ini simulasi mandiri, bukan koneksi ke server GTPS.</p>
+          <div class="surg-layout" style="margin-top:18px">
+            <section class="surg-patient">
+              <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+                <div><div style="font-size:11px;color:var(--text-dim);letter-spacing:1px">PATIENT</div><h3 id="surgPatientName" style="color:var(--neon-cyan);margin-top:4px">Patient #001</h3></div>
+                <span class="badge-id" id="surgState">WAITING</span>
+              </div>
+              <div style="text-align:center;padding:18px 0 8px"><i class="fas fa-bed-pulse" style="font-size:68px;color:#d4af37"></i><div id="surgCondition" style="margin-top:10px;font-weight:700">Pasien menunggu operasi</div><small id="surgInstruction" style="color:var(--text-dim)">Tekan Mulai Operasi untuk memulai.</small></div>
+              <div class="surg-vitals">
+                <div class="surg-vital"><small>HEART RATE</small><b id="surgHeart">--</b><small>BPM</small></div>
+                <div class="surg-vital"><small>TEMPERATURE</small><b id="surgTemp">--</b><small>°C</small></div>
+                <div class="surg-vital"><small>HEALTH</small><b id="surgHealthText">100%</b><div class="surg-meter"><span id="surgHealthBar"></span></div></div>
+              </div>
+              <div class="surg-actions"><button class="surg-mainbtn" id="surgStart">▶ Mulai Operasi</button><button class="surg-mainbtn secondary" id="surgReset">Reset</button></div>
+            </section>
+            <section>
+              <div class="surg-patient" style="min-height:0;padding:16px">
+                <div style="font-size:11px;color:var(--text-dim);letter-spacing:1px">LANGKAH OPERASI</div>
+                <h3 id="surgStepTitle" style="margin:8px 0;color:var(--neon-cyan)">Belum dimulai</h3>
+                <p id="surgStepHint" style="font-size:12px;color:var(--text-dim)">Instruksi tindakan akan muncul di sini.</p>
+                <div class="surg-tools" id="surgTools"></div>
+              </div>
+              <div class="surg-log" id="surgLog" style="margin-top:12px">Log operasi akan tampil di sini.</div>
+            </section>
+          </div>
+          <div style="margin-top:14px;font-size:11px;color:var(--text-dim)">Catatan: urutan prosedur merupakan mode latihan sederhana untuk dashboard, bukan replika penuh mekanik atau instruksi medis nyata.</div>
+        </div>
+      </div>
+\n      <!-- COMMUNITY -->
       <div class="page" id="page-community">
         <div class="info-card" style="text-align:center;">
           <h2>🤖 COMMUNITY HUB</h2>
@@ -2558,7 +2610,7 @@
 
       window.copyText = function(text) { copyToClipboard(text, 'Config'); };
 
-      const allPages = ['home', 'info', 'host', 'howtoplay', 'search', 'tools', 'community'];
+      const allPages = ['home', 'info', 'host', 'howtoplay', 'search', 'tools', 'surgery', 'community'];
       const navMap = {
         home: 'nav-home',
         info: 'nav-info',
@@ -2840,6 +2892,53 @@
       document.getElementById('rgbaG').addEventListener('input', updateRGBA);
       document.getElementById('rgbaB').addEventListener('input', updateRGBA);
       document.getElementById('rgbaA').addEventListener('input', updateRGBA);
+
+
+      // GROWtopia SURGERY PRACTICE SIMULATOR
+      (function initSurgerySimulator(){
+        const $ = id => document.getElementById(id);
+        const steps = [
+          {tool:'Anesthetic',title:'Beri anestesi',hint:'Gunakan Anesthetic sesuai instruksi.',heart:78,temp:'37.1'},
+          {tool:'Sponge',title:'Bersihkan area operasi',hint:'Gunakan Sponge untuk membersihkan area tindakan.',heart:76,temp:'37.1'},
+          {tool:'Scalpel',title:'Lakukan sayatan',hint:'Gunakan Scalpel untuk melanjutkan simulasi.',heart:82,temp:'37.2'},
+          {tool:'Antiseptic',title:'Gunakan antiseptik',hint:'Gunakan Antiseptic untuk membersihkan area operasi.',heart:80,temp:'37.0'},
+          {tool:'Antibiotics',title:'Berikan antibiotik',hint:'Gunakan Antibiotics sebelum menutup luka.',heart:78,temp:'37.0'},
+          {tool:'Stitches',title:'Tutup luka',hint:'Gunakan Stitches untuk menyelesaikan operasi.',heart:74,temp:'36.9'}
+        ];
+        const icons={Anesthetic:'fa-syringe',Scalpel:'fa-scissors',Sponge:'fa-bandage',Antibiotics:'fa-capsules',Stitches:'fa-grip-lines',Antiseptic:'fa-kit-medical'};
+        let step=0,health=100,running=false,score=0;
+        function log(msg,kind){const box=$('surgLog'),line=document.createElement('div');line.className=kind||'';line.textContent=msg;box.appendChild(line);box.scrollTop=box.scrollHeight;}
+        function render(){
+          $('surgHealthText').textContent=health+'%';$('surgHealthBar').style.width=health+'%';
+          $('surgHealthBar').style.background=health<35?'#e35d6a':'linear-gradient(90deg,#b78b24,#f0d27a)';
+          $('surgTools').querySelectorAll('button').forEach(b=>b.disabled=!running);
+          if(running){$('surgStepTitle').textContent='Step '+(step+1)+' / '+steps.length+': '+steps[step].title;$('surgStepHint').textContent=steps[step].hint;$('surgInstruction').textContent=steps[step].title;$('surgState').textContent='IN SURGERY';}
+        }
+        function reset(){
+          step=0;health=100;running=false;score=0;
+          $('surgPatientName').textContent='Patient #'+String(Math.floor(Math.random()*899)+100);
+          $('surgHeart').textContent='--';$('surgTemp').textContent='--';$('surgCondition').textContent='Pasien menunggu operasi';
+          $('surgInstruction').textContent='Tekan Mulai Operasi untuk memulai.';
+          $('surgStepTitle').textContent='Belum dimulai';$('surgStepHint').textContent='Instruksi tindakan akan muncul di sini.';
+          $('surgState').textContent='WAITING';$('surgLog').textContent='Log operasi akan tampil di sini.';render();
+        }
+        $('surgStart').addEventListener('click',()=>{if(running)return;reset();running=true;$('surgCondition').textContent='Operasi sedang berlangsung';$('surgHeart').textContent='82';$('surgTemp').textContent='37.0';log('Operasi dimulai. Ikuti instruksi dan pilih alat yang tepat.','good');render();});
+        $('surgReset').addEventListener('click',reset);
+        $('surgTools').innerHTML=Object.keys(icons).map(t=>'<button class="surg-tool" data-tool="'+t+'" disabled><i class="fas '+icons[t]+'"></i>'+t+'</button>').join('');
+        $('surgTools').addEventListener('click',e=>{
+          const btn=e.target.closest('button[data-tool]');if(!btn||!running)return;
+          const chosen=btn.dataset.tool,expected=steps[step];
+          if(chosen===expected.tool){
+            score+=100;log('✓ '+chosen+' digunakan dengan benar.','good');$('surgHeart').textContent=expected.heart;$('surgTemp').textContent=expected.temp;step++;
+            if(step>=steps.length){running=false;$('surgState').textContent='SUCCESS';$('surgCondition').textContent='Operasi berhasil!';$('surgStepTitle').textContent='Surgery Completed';$('surgStepHint').textContent='Skor akhir: '+score+' poin.';$('surgInstruction').textContent='Pasien berhasil melewati simulasi.';log('OPERASI BERHASIL — skor '+score+' poin.','good');render();}
+            else render();
+          }else{
+            health=Math.max(0,health-15);log('✕ Alat kurang tepat. Kondisi pasien menurun (-15%).','bad');$('surgHeart').textContent='!';$('surgTemp').textContent='!';render();
+            if(health<=0){running=false;$('surgState').textContent='FAILED';$('surgCondition').textContent='Simulasi gagal';$('surgStepTitle').textContent='Patient Unstable';$('surgStepHint').textContent='Tekan Reset untuk mencoba lagi.';log('SIMULASI GAGAL — kondisi pasien mencapai 0%.','bad');render();}
+          }
+        });
+        reset();
+      })();
 
       // ========== INIT ==========
       updateDashboard();
