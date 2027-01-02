@@ -176,6 +176,10 @@
       transition: all 0.3s ease;
     }
 
+    .thundrax-banner { width:100%; margin:0 0 18px; overflow:hidden; border-radius:18px; border:1px solid rgba(212,175,55,.32); box-shadow:0 10px 30px rgba(0,0,0,.22); background:#17130b; }
+    .thundrax-banner img { display:block; width:100%; max-height:230px; object-fit:cover; }
+    @media (max-width:600px) { .thundrax-banner { border-radius:13px; margin-bottom:14px; } .thundrax-banner img { max-height:150px; } }
+
     .logo-img:hover {
       transform: scale(0.98);
       box-shadow: 0 0 35px rgba(212, 175, 55, 0.7);
@@ -2117,7 +2121,7 @@
     <!-- TOPBAR -->
     <div class="topbar">
       <div class="topbar-left">
-        <div class="logo-container" id="logoHomeBtn">          <span class="brand-text glitch" data-text="THUNDRAXPS">THUNDRAX<span style="color:var(--neon-pink);">PS</span></span>
+        <div class="logo-container" id="logoHomeBtn"><img class="logo-img" src="https://raw.githubusercontent.com/Veexaloraa/ThundraxPS-GTPS/main/assets/Logo-thundraxps.png" alt="ThundraxPS" />          <span class="brand-text glitch" data-text="THUNDRAXPS">THUNDRAX<span style="color:var(--neon-pink);">PS</span></span>
         </div>
       </div>
       <div class="topbar-right">
@@ -2155,6 +2159,7 @@
     <div class="page-container">
       <!-- HOME -->
       <div class="page active" id="page-home">
+        <div class="thundrax-banner"><img src="https://raw.githubusercontent.com/Veexaloraa/ThundraxPS-GTPS/main/assets/Banner-thundraxps.png" alt="ThundraxPS banner" loading="eager"></div>
         <div class="glass-card" id="dashHeaderCard">
           <div class="dash-header">
             <div class="dash-header-left">
